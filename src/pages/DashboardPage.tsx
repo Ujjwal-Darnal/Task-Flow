@@ -2,7 +2,7 @@ import type { Project } from "../types/project";
 import type { Task } from "../types/task";
 import StatCard from "../components/StatCard";
 import StatusBar from "../components/StatusBar";
-
+import ProjectOverviewCard from "../components/ProjectOverviewCard";
 import "../css/StatCard.css";
 import "../css/Dashboard.css";
 
@@ -61,6 +61,45 @@ function DashboardPage({
 
     return project?.name ?? "Unknown project";
   }
+
+  // find the task associated with a project
+  function getProjectTasks(projectId:number):Task[]{
+      return taskList.filter(task => task.projectId === projectId)
+  }
+
+  // project stats 
+ 
+  function getProjectStats(projectId:number){
+
+    const projectTasks = getProjectTasks(projectId);
+
+    //calculate total tasks
+    const totalTasks = projectTasks.length;
+
+    //calculate completed Tasks
+    const completedTasks = projectTasks.filter(task => task.status === "Done").length;
+
+    //calculate completion rate
+    const completionRate = totalTasks === 0? 0: Math.round((completedTasks/totalTasks)*100);
+
+    return {
+      totalTasks,
+      completedTasks,
+      completionRate
+    }
+    
+  }
+  // project overview
+
+  const projectOverview = projectList.map(project=> {
+    const stats = getProjectStats(project.id);
+
+    return{
+      ...project,...stats
+    }
+  })
+
+
 
   return (
     <main className="dashboard-page">
@@ -178,6 +217,8 @@ function DashboardPage({
 
               </div>
 
+              
+
               {/* Recent task footer */}
               <div className="recent-task-footer">
 
@@ -200,6 +241,30 @@ function DashboardPage({
           ))
         )}
       </section>
+
+      {/* project overview */}
+     
+<section className="project-overview">
+  <h2>Project Overview</h2>
+
+  {projectOverview.length === 0 ? (
+    <p className="project-overview-empty">
+      No projects yet. Create a project to see it here.
+    </p>
+  ) : (
+    projectOverview.map(project => (
+      <ProjectOverviewCard
+    key={project.id}
+    name={project.name}
+    status={project.status}
+    totalTasks={project.totalTasks}
+    completedTasks={project.completedTasks}
+    completionRate={project.completionRate}
+  />
+    ))
+  )}
+</section>
+
     </main>
   );
 }
