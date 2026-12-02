@@ -5,6 +5,7 @@ import StatusBar from "../components/StatusBar";
 import ProjectOverviewCard from "../components/ProjectOverviewCard";
 import "../css/StatCard.css";
 import "../css/Dashboard.css";
+import QuickActions from "../components/QuickActions";
 
 interface DashboardPageProps {
   projectList: Project[];
@@ -104,6 +105,9 @@ function DashboardPage({
   return (
     <main className="dashboard-page">
       <h1>Dashboard</h1>
+
+        <QuickActions />
+     
 
       {/* Dashboard statistics */}
       <div className="stats-grid">

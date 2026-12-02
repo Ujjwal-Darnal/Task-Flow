@@ -1,9 +1,10 @@
-import { projects } from "../data/projects";
+
 import ProjectCard from "../components/ProjectCard";
 import "../css/ProjectsPage.css"
-import { useState,useEffect } from "react";
+import { useState } from "react";
 import type { Project } from "../types/project";
 import type {Task} from "../types/task"
+import { useLocation } from "react-router-dom";
 
 
     interface ProjectsPageProps{
@@ -20,8 +21,9 @@ function ProjectsPage({
 }:ProjectsPageProps) {
 
    
+    const location = useLocation();
 
-    const [showCreateForm, setShowCreateForm] = useState<boolean>(false);
+    const [showCreateForm, setShowCreateForm] = useState<boolean>(location.state?.openCreateForm === true);
 
     const [projectName, setProjectName] = useState("");
 

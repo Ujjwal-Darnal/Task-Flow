@@ -5,6 +5,7 @@ import "../css/TasksPage.css"
 import type { Task } from "../types/task";
 import type {Project} from "../types/project"
 import type { Dispatch,SetStateAction } from "react";
+import { useLocation } from "react-router-dom";
 
 interface TasksPageProps {
   projectList:Project[];
@@ -19,11 +20,13 @@ function TasksPage({
   setTaskList,
 }:TasksPageProps){
 
-const [selectedProjectId,setSelectedProjectId] = useState<number | "all">("all");
+  
+  const [selectedProjectId,setSelectedProjectId] = useState<number | "all">("all");
+  
+  
+  const location = useLocation();
 
-
-
-const[showCreateTaskForm,setShowCreateTaskForm] = useState <boolean>(false);
+const[showCreateTaskForm,setShowCreateTaskForm] = useState <boolean>(location.state?.openCreateForm === true);
 
 const[taskTitle,setTaskTitle] = useState<string>("");
 
