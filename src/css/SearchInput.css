@@ -1,0 +1,113 @@
+/* ===== Search Container ===== */
+
+.search-input {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.search-input label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #475569;
+}
+
+/* ===== Input Wrapper ===== */
+
+.search-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.625rem;
+    transition: border-color 0.2s ease;
+}
+
+/* Highlight the wrapper when the input or button receives focus */
+
+.search-input-wrapper:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* ===== Search Input ===== */
+
+.search-input-wrapper input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    color: #0f172a;
+}
+
+.search-input-wrapper input::placeholder {
+    color: #94a3b8;
+}
+
+/* Remove the browser's built-in clear button */
+
+.search-input-wrapper input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+/* ===== Search Icon ===== */
+
+.search-input-icon {
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+/* ===== Clear Search Button ===== */
+
+.search-input-clear-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0.25rem;
+    border: none;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.search-input-clear-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.search-input-clear-btn:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+/* ===== Mobile Responsiveness ===== */
+
+@media (max-width: 480px) {
+    .search-input {
+        margin-bottom: 1rem;
+    }
+
+    .search-input-wrapper {
+        padding: 0.75rem;
+        gap: 0.5rem;
+    }
+
+    .search-input-wrapper input {
+        font-size: 0.875rem;
+    }
+}
+
+/* ===== Accessibility ===== */
+
+@media (prefers-reduced-motion: reduce) {
+    .search-input-wrapper {
+        transition: none;
+    }
+}

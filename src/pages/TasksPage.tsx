@@ -1,12 +1,12 @@
 
 import TaskCard from "../components/TaskCard";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import "../css/TasksPage.css";
 import type { Task } from "../types/task";
 import type { Project } from "../types/project";
 import type { Dispatch, SetStateAction } from "react";
 import { useLocation } from "react-router-dom";
-import { Search, X } from "lucide-react";
+import SearchInput from "../components/SearchInput";
 
 interface TasksPageProps {
   projectList: Project[];
@@ -27,8 +27,6 @@ function TasksPage({
 
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Reference to restore input focus after clearing the search
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Open the creation form when navigated from Dashboard Quick Actions
   const [showCreateTaskForm, setShowCreateTaskForm] =
@@ -83,12 +81,7 @@ function TasksPage({
     return "No tasks found for this project.";
   }
 
-  // Clear only the search without resetting the selected project
-  function handleClearSearch() {
-    setSearchQuery("");
-    searchInputRef.current?.focus();
-  }
-
+  
   // Update the status of an existing task
   function handleTaskStatusChange(
     id: number,
@@ -377,49 +370,18 @@ function TasksPage({
         </form>
       )}
 
-      {/* Hide the search controls when no tasks exist */}
-      {taskList.length > 0 && (
-        <div className="task-search">
-          <label htmlFor="taskSearch">Search tasks</label>
+    
+      
+       {taskList.length > 0 && (
+    <SearchInput
+        label="Search tasks"
+        placeholder="Search by title or description..."
+        value={searchQuery}
+        onChange={setSearchQuery}
+    />
+)}
 
-          <div className="task-search-input-wrapper">
-            <Search
-              size={18}
-              className="task-search-icon"
-              aria-hidden="true"
-            />
-
-            <input
-              ref={searchInputRef}
-              type="search"
-              id="taskSearch"
-              placeholder="Search by title or description..."
-              value={searchQuery}
-              onChange={(e) =>
-                setSearchQuery(e.target.value)
-              }
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  e.preventDefault();
-                  setSearchQuery("");
-                }
-              }}
-            />
-
-            {/* Display the clear button only when the input has a value */}
-            {searchQuery !== "" && (
-              <button
-                type="button"
-                className="clear-task-search-btn"
-                aria-label="Clear task search"
-                onClick={handleClearSearch}
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+      
 
       {/* Display the result count when a filter is active */}
       {(normalizedQuery !== "" ||

@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Search, X } from "lucide-react";
 import ProjectCard from "../components/ProjectCard";
+import SearchInput from "../components/SearchInput";
 import type { Project } from "../types/project";
 import type { Task } from "../types/task";
 import "../css/ProjectsPage.css";
+
 
 interface ProjectsPageProps {
     projectList: Project[];
@@ -20,15 +21,13 @@ function ProjectsPage({
     const location = useLocation();
 
     // The dashboard's New Project action opens the form on arrival.
-    const [showCreateForm, setShowCreateForm] = useState<boolean>(
+    const [showCreateForm, setShowCreateForm] = useState(
         location.state?.openCreateForm === true
     );
     const [projectName, setProjectName] = useState("");
     const [projectDescription, setProjectDescription] = useState("");
     const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
-
-    const searchInputRef = useRef<HTMLInputElement>(null);
 
     // Spaces-only input behaves like an empty search.
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -84,7 +83,6 @@ function ProjectsPage({
     }
 
     function handleDeleteProject(id: number) {
-        // Keep tasks linked to an existing project.
         const hasTasks = taskList.some((task) => task.projectId === id);
 
         if (hasTasks) {
@@ -100,7 +98,7 @@ function ProjectsPage({
 
         setProjectList((prev) => prev.filter((project) => project.id !== id));
 
-        // Reset the search so an old query can't hide the next project.
+        // Reset the search when the last project is deleted.
         if (projectList.length === 1) {
             setSearchQuery("");
         }
@@ -185,53 +183,18 @@ function ProjectsPage({
                 </form>
             )}
 
-            {/* Only show search controls when there are projects to search. */}
             {projectList.length === 0 ? (
                 <p className="projects-empty-state">
                     No projects yet. Create your first project to get started.
                 </p>
             ) : (
                 <>
-                    <div className="project-search">
-                        <label htmlFor="projectSearch">Search projects</label>
-
-                        <div className="project-search-input-wrapper">
-                            <Search
-                                size={18}
-                                className="project-search-icon"
-                                aria-hidden="true"
-                            />
-
-                            <input
-                                ref={searchInputRef}
-                                id="projectSearch"
-                                type="search"
-                                placeholder="Search by name or description..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                onKeyDown={(e) => {
-                                    if (e.key === "Escape") {
-                                        e.preventDefault();
-                                        setSearchQuery("");
-                                    }
-                                }}
-                            />
-
-                            {searchQuery !== "" && (
-                                <button
-                                    type="button"
-                                    className="clear-search-btn"
-                                    aria-label="Clear search"
-                                    onClick={() => {
-                                        setSearchQuery("");
-                                        searchInputRef.current?.focus();
-                                    }}
-                                >
-                                    <X size={18} aria-hidden="true" />
-                                </button>
-                            )}
-                        </div>
-                    </div>
+                    <SearchInput
+                        label="Search projects"
+                        placeholder="Search by name or description"
+                        value={searchQuery}
+                        onChange={setSearchQuery}
+                    />
 
                     {normalizedQuery !== "" && filteredProjects.length > 0 && (
                         <p className="search-result-count">
