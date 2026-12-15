@@ -31,6 +31,9 @@ function TasksPage({
   const [selectedStatus, setSelectedStatus] =
     useState<"all" | Task["status"]>("all");
 
+  //state for filtering tasks by priority
+  const [selectedPriority,setSelectedPriority] = useState<"all"|Task["priority"]>("all");
+
   // Open the creation form when navigated from Dashboard Quick Actions
   const [showCreateTaskForm, setShowCreateTaskForm] =
     useState<boolean>(location.state?.openCreateForm === true);
@@ -50,6 +53,7 @@ function TasksPage({
   const [taskPriority, setTaskPriority] =
     useState<Task["priority"]>("Medium");
 
+
   // A non-null ID indicates that an existing task is being edited
   const [taskEditingId, setTaskEditingId] =
     useState<number | null>(null);
@@ -57,7 +61,7 @@ function TasksPage({
   // Normalize the query for case-insensitive searching
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  // Combine project filtering, status filtering and searching
+  // Combine project filtering, status filtering, priority filtering and searching
   const filteredTasks = taskList.filter((task) => {
     const matchesProject =
       selectedProjectId === "all" ||
@@ -71,8 +75,10 @@ function TasksPage({
       selectedStatus === "all" ||
       task.status === selectedStatus;
 
-    // A task must satisfy all three filtering conditions
-    return matchesProject && matchesSearch && matchesStatus;
+    const matchesPriority = selectedPriority === "all" || task.priority === selectedPriority;
+
+    // A task must satisfy all four filtering conditions
+    return matchesProject && matchesSearch && matchesStatus && matchesPriority;
   });
 
   // Determine the appropriate message when no tasks are displayed
@@ -281,6 +287,26 @@ function TasksPage({
           </select>
         </div>
 
+{/* filter tasks by their priority */}
+        <div className="tasks-filter-group">
+          <label htmlFor="selectPriorityId">Filter by Priority</label>
+
+          <select 
+          name="priority" 
+          id="selectPriorityId"
+          value={selectedPriority}
+          onChange={(e)=>{
+            const value = e.target.value;
+
+            setSelectedPriority( value as Task["priority"] | "all")
+          }}>
+            <option value="all">All Priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+
       </div>
 
       {/* Toggle the task creation form */}
@@ -416,7 +442,7 @@ function TasksPage({
       {/* Display the result count when a filter is active */}
       {(normalizedQuery !== "" ||
         selectedProjectId !== "all" ||
-        selectedStatus !== "all") &&
+        selectedStatus !== "all" || selectedPriority!=="all") &&
         filteredTasks.length > 0 && (
           <p className="task-search-result-count">
             Showing {filteredTasks.length} of{" "}
