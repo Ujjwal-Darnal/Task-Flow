@@ -27,6 +27,9 @@ function TasksPage({
 
   const [searchQuery, setSearchQuery] = useState("");
 
+  // State for filtering tasks by status
+  const [selectedStatus, setSelectedStatus] =
+    useState<"all" | Task["status"]>("all");
 
   // Open the creation form when navigated from Dashboard Quick Actions
   const [showCreateTaskForm, setShowCreateTaskForm] =
@@ -54,7 +57,7 @@ function TasksPage({
   // Normalize the query for case-insensitive searching
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  // Combine project filtering with title and description searching
+  // Combine project filtering, status filtering and searching
   const filteredTasks = taskList.filter((task) => {
     const matchesProject =
       selectedProjectId === "all" ||
@@ -64,8 +67,12 @@ function TasksPage({
       task.title.toLowerCase().includes(normalizedQuery) ||
       task.description.toLowerCase().includes(normalizedQuery);
 
-    // A task must satisfy both filtering conditions
-    return matchesProject && matchesSearch;
+    const matchesStatus =
+      selectedStatus === "all" ||
+      task.status === selectedStatus;
+
+    // A task must satisfy all three filtering conditions
+    return matchesProject && matchesSearch && matchesStatus;
   });
 
   // Determine the appropriate message when no tasks are displayed
@@ -74,14 +81,9 @@ function TasksPage({
       return "No tasks yet. Create your first task.";
     }
 
-    if (normalizedQuery !== "") {
-      return `No tasks match "${searchQuery.trim()}".`;
-    }
-
-    return "No tasks found for this project.";
+    return "No tasks match your selected filters.";
   }
 
-  
   // Update the status of an existing task
   function handleTaskStatusChange(
     id: number,
@@ -223,32 +225,62 @@ function TasksPage({
     <main className="tasks-page">
       <h1>Tasks</h1>
 
-      {/* Filter tasks by their associated project */}
+      {/* Task filters */}
       <div className="tasks-filter">
-        <label htmlFor="selectedProjectId">
-          Filter by Project
-        </label>
 
-        <select
-          name="project"
-          id="selectedProjectId"
-          value={selectedProjectId}
-          onChange={(e) => {
-            const value = e.target.value;
+        {/* Filter tasks by their associated project */}
+        <div className="tasks-filter-group">
+          <label htmlFor="selectedProjectId">
+            Filter by Project
+          </label>
 
-            setSelectedProjectId(
-              value === "all" ? "all" : Number(value)
-            );
-          }}
-        >
-          <option value="all">All Projects</option>
+          <select
+            name="project"
+            id="selectedProjectId"
+            value={selectedProjectId}
+            onChange={(e) => {
+              const value = e.target.value;
 
-          {projectList.map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.name}
-            </option>
-          ))}
-        </select>
+              setSelectedProjectId(
+                value === "all" ? "all" : Number(value)
+              );
+            }}
+          >
+            <option value="all">All Projects</option>
+
+            {projectList.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Filter tasks by their status */}
+        <div className="tasks-filter-group">
+          <label htmlFor="selectedStatusId">
+            Filter by Status
+          </label>
+
+          <select
+            name="status"
+            id="selectedStatusId"
+            value={selectedStatus}
+            onChange={(e) => {
+              const value = e.target.value;
+
+              setSelectedStatus(
+                value as Task["status"] | "all"
+              );
+            }}
+          >
+            <option value="all">All Statuses</option>
+            <option value="To Do">To Do</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+          </select>
+        </div>
+
       </div>
 
       {/* Toggle the task creation form */}
@@ -359,6 +391,7 @@ function TasksPage({
             <option value="High">High</option>
           </select>
 
+          {/* Submit the task creation or editing form */}
           <button
             className="create-task-submit"
             type="submit"
@@ -370,22 +403,20 @@ function TasksPage({
         </form>
       )}
 
-    
-      
-       {taskList.length > 0 && (
-    <SearchInput
-        label="Search tasks"
-        placeholder="Search by title or description..."
-        value={searchQuery}
-        onChange={setSearchQuery}
-    />
-)}
-
-      
+      {/* Display the search input when tasks exist */}
+      {taskList.length > 0 && (
+        <SearchInput
+          label="Search tasks"
+          placeholder="Search by title or description..."
+          value={searchQuery}
+          onChange={setSearchQuery}
+        />
+      )}
 
       {/* Display the result count when a filter is active */}
       {(normalizedQuery !== "" ||
-        selectedProjectId !== "all") &&
+        selectedProjectId !== "all" ||
+        selectedStatus !== "all") &&
         filteredTasks.length > 0 && (
           <p className="task-search-result-count">
             Showing {filteredTasks.length} of{" "}
@@ -417,4 +448,3 @@ function TasksPage({
 }
 
 export default TasksPage;
-
