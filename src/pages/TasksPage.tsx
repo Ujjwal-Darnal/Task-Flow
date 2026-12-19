@@ -14,6 +14,20 @@ interface TasksPageProps {
   setTaskList: Dispatch<SetStateAction<Task[]>>;
 }
 
+type TaskSortOption =
+    |"newest"
+    | "oldest"
+    | "title-asc"
+    | "title-desc"
+    | "priority-high"
+    | "priority-low";
+
+    const priorityOrder = {
+  Low: 1,
+  Medium: 2,
+  High: 3,
+};
+
 function TasksPage({
   projectList,
   taskList,
@@ -33,6 +47,9 @@ function TasksPage({
 
   //state for filtering tasks by priority
   const [selectedPriority,setSelectedPriority] = useState<"all"|Task["priority"]>("all");
+
+  //state for sorting 
+  const [sortBy,setSortBy] = useState<TaskSortOption>("newest");
 
   // Open the creation form when navigated from Dashboard Quick Actions
   const [showCreateTaskForm, setShowCreateTaskForm] =
@@ -227,6 +244,33 @@ function TasksPage({
     setShowCreateTaskForm(true);
   }
 
+  // sort the filtered tasks based on the selected sorting option
+const sortedTasks = [...filteredTasks].sort((a,b)=>{
+
+  switch (sortBy){
+    case "newest":
+      return b.createdAt.localeCompare(a.createdAt);
+
+      case "oldest":
+        return a.createdAt.localeCompare(b.createdAt);
+
+        case "title-asc":
+          return a.title.localeCompare(b.title);
+
+          case "title-desc":
+            return b.title.localeCompare(a.title);
+
+            case "priority-high":
+  return priorityOrder[b.priority] - priorityOrder[a.priority];
+
+case "priority-low":
+  return priorityOrder[a.priority] - priorityOrder[b.priority];
+
+            default:
+              return 0;
+  }
+})
+
   return (
     <main className="tasks-page">
       <h1>Tasks</h1>
@@ -307,6 +351,24 @@ function TasksPage({
           </select>
         </div>
 
+{/* sorting the tasks  */}
+<div className="tasks-filter-group">
+ <label htmlFor="sortId">Sort By</label>
+
+ <select 
+ name="sortBy" 
+ id="sortId"
+ value={sortBy}
+ onChange={(e) => setSortBy(e.target.value as TaskSortOption)}
+ >
+  <option value="newest">Newest first</option>
+    <option value="oldest">Oldest first</option>
+    <option value="title-asc">Title (A–Z)</option>
+    <option value="title-desc">Title (Z–A)</option>
+    <option value="priority-high">Priority (High to Low)</option>
+    <option value="priority-low">Priority (Low to High)</option>
+ </select>
+</div>
       </div>
 
       {/* Toggle the task creation form */}
@@ -457,7 +519,7 @@ function TasksPage({
             {getEmptyStateMessage()}
           </p>
         ) : (
-          filteredTasks.map((task) => (
+          sortedTasks.map((task) => (
             <TaskCard
               key={task.id}
               task={task}
