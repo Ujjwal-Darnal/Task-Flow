@@ -7,7 +7,6 @@
   max-width: 75rem;
   margin: 0 auto;
   padding: 2rem 1.5rem;
-  box-sizing: border-box;
 }
 
 .tasks-page h1 {
@@ -23,23 +22,23 @@
 ======================================== */
 
 .tasks-filter {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+
+  /* Four equal dropdown columns and a content-sized reset button */
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+
+  align-items: end;
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
 
-/* Shared container for each filter */
+/* Keep each filter label above its dropdown */
 
 .tasks-filter-group {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-
-  flex: 1 1 12rem;
   min-width: 0;
-  max-width: 20rem;
 }
 
 .tasks-filter label {
@@ -48,11 +47,13 @@
   font-weight: 500;
 }
 
+/* Shared styling for all filter dropdowns */
+
 .tasks-filter select {
   width: 100%;
+  min-width: 0;
   min-height: 2.75rem;
   padding: 0.65rem 0.875rem;
-  box-sizing: border-box;
 
   border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
@@ -76,20 +77,81 @@
 }
 
 /* ========================================
-   New task / Cancel button
+   Reset filters button
 ======================================== */
 
-.new-task-btn {
+.reset-filters-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
 
-  margin-bottom: 2rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+
+  background: #ffffff;
+  color: #475569;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  cursor: pointer;
+  white-space: nowrap;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Apply hover styles only when the button is enabled */
+
+.reset-filters-btn:not(:disabled):hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+/* Visible focus indicator for keyboard navigation */
+
+.reset-filters-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Indicate that there are no active filters to reset */
+
+.reset-filters-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Prevent the reset icon from shrinking */
+
+.reset-filters-btn svg {
+  flex-shrink: 0;
+}
+
+/* ========================================
+   Shared primary button styles
+======================================== */
+
+.new-task-btn,
+.create-task-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+
   padding: 0.75rem 1.25rem;
 
   background: #2563eb;
   color: #ffffff;
+
   border: none;
   border-radius: 0.5rem;
 
@@ -99,16 +161,27 @@
 
   cursor: pointer;
   white-space: nowrap;
+
   transition: background-color 0.2s ease;
 }
 
-.new-task-btn:hover {
+.new-task-btn:hover,
+.create-task-submit:hover {
   background: #1d4ed8;
 }
 
-.new-task-btn:focus-visible {
+.new-task-btn:focus-visible,
+.create-task-submit:focus-visible {
   outline: 3px solid #93c5fd;
   outline-offset: 3px;
+}
+
+/* ========================================
+   New task / Cancel button
+======================================== */
+
+.new-task-btn {
+  margin-bottom: 2rem;
 }
 
 /* ========================================
@@ -124,11 +197,11 @@
   max-width: 37.5rem;
   padding: 1.5rem;
   margin-bottom: 2rem;
-  box-sizing: border-box;
 
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 0.75rem;
+
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
@@ -153,7 +226,6 @@
   width: 100%;
   min-width: 0;
   padding: 0.75rem 1rem;
-  box-sizing: border-box;
 
   border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
@@ -162,6 +234,10 @@
   color: #0f172a;
   font-family: inherit;
   font-size: 0.9rem;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .create-task-form input:hover,
@@ -170,7 +246,7 @@
   border-color: #2563eb;
 }
 
-/* Visible focus indicator for keyboard navigation */
+/* Highlight the active form control */
 
 .create-task-form input:focus,
 .create-task-form textarea:focus,
@@ -179,6 +255,8 @@
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
+
+/* Allow vertical resizing without breaking the form layout */
 
 .create-task-form textarea {
   min-height: 7rem;
@@ -194,30 +272,10 @@
    Task form submission button
 ======================================== */
 
+/* Prevent the button from stretching across the form */
+
 .create-task-submit {
   align-self: flex-start;
-  padding: 0.75rem 1.25rem;
-
-  background: #2563eb;
-  color: #ffffff;
-  border: none;
-  border-radius: 0.5rem;
-
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.create-task-submit:hover {
-  background: #1d4ed8;
-}
-
-.create-task-submit:focus-visible {
-  outline: 3px solid #93c5fd;
-  outline-offset: 3px;
 }
 
 /* ========================================
@@ -238,6 +296,7 @@
 .tasks-grid {
   display: grid;
 
+  /* Adjust the number of cards to the available space */
   grid-template-columns: repeat(
     auto-fit,
     minmax(min(100%, 17.5rem), 1fr)
@@ -252,12 +311,12 @@
 ======================================== */
 
 .tasks-empty-state {
+  /* Allow the message to span every grid column */
   grid-column: 1 / -1;
 
   width: 100%;
   margin: 0;
   padding: 3rem 1.5rem;
-  box-sizing: border-box;
 
   background-color: #ffffff;
   border: 1px dashed #cbd5e1;
@@ -267,6 +326,24 @@
   font-size: 0.875rem;
   line-height: 1.6;
   text-align: center;
+
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   Tablet responsiveness
+======================================== */
+
+@media (max-width: 860px) {
+  /* Display two filters per row */
+
+  .tasks-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reset-filters-btn {
+    justify-self: start;
+  }
 }
 
 /* ========================================
@@ -283,28 +360,27 @@
     margin-bottom: 1.5rem;
   }
 
+  /* Stack all filters vertically on smaller screens */
+
   .tasks-filter {
-    flex-direction: column;
+    grid-template-columns: 1fr;
     gap: 1rem;
   }
 
-  .tasks-filter-group {
-    flex: none;
+  /* Provide full-width buttons for easier mobile interaction */
+
+  .reset-filters-btn,
+  .new-task-btn,
+  .create-task-submit {
     width: 100%;
-    max-width: none;
   }
 
   .new-task-btn {
-    width: 100%;
     margin-bottom: 1.5rem;
   }
 
   .create-task-form {
     padding: 1.25rem;
-  }
-
-  .create-task-submit {
-    width: 100%;
   }
 
   .tasks-grid {
@@ -323,7 +399,11 @@
 @media (prefers-reduced-motion: reduce) {
   .new-task-btn,
   .create-task-submit,
-  .tasks-filter select {
+  .tasks-filter select,
+  .reset-filters-btn,
+  .create-task-form input,
+  .create-task-form textarea,
+  .create-task-form select {
     transition: none;
   }
 }

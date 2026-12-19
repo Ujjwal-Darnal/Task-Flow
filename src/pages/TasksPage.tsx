@@ -7,6 +7,7 @@ import type { Project } from "../types/project";
 import type { Dispatch, SetStateAction } from "react";
 import { useLocation } from "react-router-dom";
 import SearchInput from "../components/SearchInput";
+import {RotateCcw} from "lucide-react";
 
 interface TasksPageProps {
   projectList: Project[];
@@ -27,6 +28,8 @@ type TaskSortOption =
   Medium: 2,
   High: 3,
 };
+
+
 
 function TasksPage({
   projectList,
@@ -77,6 +80,8 @@ function TasksPage({
 
   // Normalize the query for case-insensitive searching
   const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const hasActiveFilters = searchQuery !== "" || selectedProjectId !== "all" || selectedStatus !== "all" || selectedPriority !== "all" || sortBy !== "newest";
 
   // Combine project filtering, status filtering, priority filtering and searching
   const filteredTasks = taskList.filter((task) => {
@@ -271,6 +276,17 @@ case "priority-low":
   }
 })
 
+//function to reset the filters
+
+function resetFilters(){
+  setSearchQuery("");
+  setSelectedProjectId("all");
+  setSelectedPriority("all");
+  setSelectedStatus("all");
+  setSortBy("newest"); 
+
+
+}
   return (
     <main className="tasks-page">
       <h1>Tasks</h1>
@@ -369,6 +385,17 @@ case "priority-low":
     <option value="priority-low">Priority (Low to High)</option>
  </select>
 </div>
+
+
+  <button 
+  className="reset-filters-btn"
+  type="button"
+  onClick={resetFilters}
+  disabled = {!hasActiveFilters}
+  >
+    <RotateCcw size={16} aria-hidden = "true"/>Reset Filters
+    </button>
+
       </div>
 
       {/* Toggle the task creation form */}
