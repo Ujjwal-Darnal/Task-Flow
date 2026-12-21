@@ -6,9 +6,10 @@ interface ProjectCardProps {
   onDelete:(id:number) => void;
   onStatusChange:(id:number,status:Project["status"])=>void;
   onEdit:(id:number)=>void;
+  taskCount:number;
 }
 
-function ProjectCard({ project,onDelete,onStatusChange,onEdit }: ProjectCardProps) {
+function ProjectCard({ project,onDelete,onStatusChange,onEdit,taskCount }: ProjectCardProps) {
   return (
     <article className="project-card">
       <h2>{project.name}</h2>
@@ -36,7 +37,7 @@ function ProjectCard({ project,onDelete,onStatusChange,onEdit }: ProjectCardProp
 </div>
 
 <div className="project-meta">
-        <p>Tasks: {project.taskCount}</p>
+        <p>Tasks: {taskCount}</p>
 
       <p>
   Created: (

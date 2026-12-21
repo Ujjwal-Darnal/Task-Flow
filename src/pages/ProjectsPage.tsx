@@ -70,7 +70,7 @@ function ProjectsPage({
                 description: projectDescription.trim(),
                 status: "Active",
                 createdAt: new Date().toISOString().slice(0, 10),
-                taskCount: 0,
+                
             };
 
             setProjectList((prev) => [...prev, newProject]);
@@ -121,6 +121,10 @@ function ProjectsPage({
         setProjectName(projectToEdit.name);
         setProjectDescription(projectToEdit.description);
         setShowCreateForm(true);
+    }
+
+    function getProjectTaskCount(projectId:number):number{
+        return taskList.filter(task=>task.projectId === projectId).length
     }
 
     return (
@@ -216,6 +220,7 @@ function ProjectsPage({
                                     onDelete={handleDeleteProject}
                                     onStatusChange={handleStatusChange}
                                     onEdit={handleEditProject}
+                                    taskCount = {getProjectTaskCount(project.id)}
                                 />
                             ))}
                         </div>

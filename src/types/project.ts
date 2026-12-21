@@ -4,6 +4,6 @@ export interface Project {
     description:string;
     status:'Active'|'Completed'|'Archived';
     createdAt:string;
-    taskCount:number;
+    
 }
 
