@@ -1,6 +1,8 @@
 import type { Project } from "../types/project";
 import "../css/ProjectCard.css"
 import "../css/index.css"
+import {Link} from "react-router-dom";
+
 interface ProjectCardProps {
   project: Project;
   onDelete:(id:number) => void;
@@ -36,19 +38,25 @@ function ProjectCard({ project,onDelete,onStatusChange,onEdit,taskCount }: Proje
   </select>
 </div>
 
+{/* Project metadata */}
 <div className="project-meta">
-        <p>Tasks: {taskCount}</p>
+  <p>Tasks: {taskCount}</p>
 
-      <p>
-  Created: (
+  <p>
+    Created:{" "}
     <time dateTime={project.createdAt}>
       {project.createdAt}
     </time>
-  )
-</p>
+  </p>
 </div>
     
 <div className="project-footer">
+
+  <Link 
+  className="view-project-link"
+  to={`/projects/${project.id}`}>
+   View details →
+  </Link>
       <button
       className="delete-project-btn"
   type="button"

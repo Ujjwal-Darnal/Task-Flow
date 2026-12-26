@@ -1,110 +1,222 @@
-/* project card */
+/* ========================================
+   Project card
+======================================== */
+
 .project-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  height: 100%;
+
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 0.75rem;
   padding: 1.5rem;
-  transition: box-shadow 0.2s ease;
+
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .project-card:hover {
+  border-color: #cbd5e1;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
-/* project title */
+/* ========================================
+   Project title
+======================================== */
 
 .project-card h2 {
+  margin: 0 0 0.75rem;
+
+  color: #0f172a;
   font-size: 1.125rem;
   font-weight: 600;
-  margin: 0 0 0.75rem;
-  color: #0f172a;
-}
+  line-height: 1.4;
 
-.project-card > p {
-  color: #64748b;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  margin: 0 0 1rem;
+  /* Prevent long project names from breaking the layout */
   overflow-wrap: anywhere;
 }
 
-/* project status */
-.project-status  {
+/* ========================================
+   Project description
+======================================== */
+
+.project-card > p {
+  margin: 0 0 1rem;
+
+  color: #64748b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   Project status
+======================================== */
+
+.project-status {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
   gap: 0.75rem;
   margin: 0.5rem 0 1.25rem;
+}
 
+.project-status label {
+  color: #475569;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
-.project-status label{
-font-size: 0.875rem;
-font-weight: 500;
-color: #475569;
-}
+
+/* ========================================
+   Project status dropdown
+======================================== */
+
 .project-status select {
-  padding: 0.5rem 0.7rem;
+  width: auto;
+  min-width: min(8rem, 100%);
+  max-width: 100%;
+
+  padding: 0.5rem 0.75rem;
+
+  background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
-  background:#ffffff;
+
   color: #334155;
+  font-family: inherit;
   font-size: 0.875rem;
+
   cursor: pointer;
   transition: border-color 0.2s ease;
 }
+
 .project-status select:hover {
   border-color: #2563eb;
 }
+
+/* Visible focus indicator for keyboard navigation */
+
 .project-status select:focus-visible {
   outline: 2px solid #2563eb;
-  outline-offset: 0;
-  border-color: transparent;
+  outline-offset: 2px;
 }
 
-/* project meta */
+/* ========================================
+   Project metadata
+======================================== */
 
 .project-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;}
+  gap: 0.5rem;
+
+  /* Keep metadata aligned toward the bottom of each card */
+  margin-top: auto;
+  padding-bottom: 1rem;
+}
 
 .project-meta p {
   margin: 0;
-  font-size: 0.875rem;
+
   color: #64748b;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
-/*----- project - footer */
-.project-footer {
-  margin-top: auto;
-  padding-top: 1rem;
-  border-top: 1px solid #e2e8f0;
-
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
+.project-meta time {
+  color: #334155;
+  font-weight: 500;
 }
 
-/* delete project button and edit button*/
+/* ========================================
+   Project footer
+======================================== */
+
+.project-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 0.5rem;
+  padding-top: 1rem;
+
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ========================================
+   View project details link
+======================================== */
+
+.view-project-link,
+.view-project-link:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+
+  /* Push the Delete and Edit buttons toward the right */
+  margin-right: auto;
+
+  color: #2563eb;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+
+  /* Keep the arrow and link text on the same line */
+  white-space: nowrap;
+
+  transition: color 0.2s ease;
+}
+
+.view-project-link:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.view-project-link:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+/* ========================================
+   Shared Delete and Edit button styles
+======================================== */
+
 .delete-project-btn,
-.edit-project-btn{
+.edit-project-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
 
-  padding: 0.5rem 0.875rem;
+  font-family: inherit;
   font-size: 0.875rem;
   font-weight: 500;
 
   cursor: pointer;
+  white-space: nowrap;
+
   transition: background-color 0.2s ease;
 }
+
+/* ========================================
+   Delete project button
+======================================== */
 
 .delete-project-btn {
   background: #fef2f2;
   color: #b91c1c;
   border: 1px solid #fecaca;
-  
 }
 
 .delete-project-btn:hover {
@@ -116,18 +228,69 @@ color: #475569;
   outline-offset: 2px;
 }
 
+/* ========================================
+   Edit project button
+======================================== */
 
-.edit-project-btn{
+.edit-project-btn {
   background: #eff6ff;
-  color:#1d4ed8;
+  color: #1d4ed8;
   border: 1px solid #bfdbfe;
 }
 
-.edit-project-btn:hover{
+.edit-project-btn:hover {
   background: #dbeafe;
 }
 
 .edit-project-btn:focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
+}
+
+/* ========================================
+   Mobile responsiveness
+======================================== */
+
+@media (max-width: 480px) {
+  .project-card {
+    padding: 1.25rem;
+  }
+
+  .project-status {
+    gap: 0.5rem;
+  }
+
+  .project-footer {
+    gap: 0.625rem;
+  }
+}
+
+/* Stack the details link above the action buttons
+   when there is insufficient horizontal space */
+
+@media (max-width: 360px) {
+  .view-project-link {
+    width: 100%;
+    justify-content: flex-start;
+    margin-bottom: 0.25rem;
+  }
+
+  .delete-project-btn,
+  .edit-project-btn {
+    flex: 1;
+  }
+}
+
+/* ========================================
+   Accessibility: reduced motion
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .project-status select,
+  .view-project-link,
+  .delete-project-btn,
+  .edit-project-btn {
+    transition: none;
+  }
 }

@@ -140,7 +140,7 @@ function ProjectsPage({
                     className="new-project-btn"
                     onClick={toggleCreateForm}
                 >
-                    {showCreateForm ? "Cancel" : "+New Project"}
+                  {showCreateForm ? "Cancel" : "+ New Project"}
                 </button>
             </div>
 

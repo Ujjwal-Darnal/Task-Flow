@@ -8,6 +8,7 @@ import { projects } from "./data/projects";
 import type { Project } from "./types/project";
 import {tasks} from "./data/tasks";
 import type {Task} from "./types/task";
+import ProjectDetailsPage from "./pages/ProjectDetailsPage";
 
 function App() {
 
@@ -89,7 +90,16 @@ useEffect(()=>{
          element={<TasksPage projectList = {projectList}
          taskList = {taskList}
          setTaskList = {setTaskList} />} />
-        
+
+        <Route
+  path="/projects/:projectId"
+  element={
+    <ProjectDetailsPage
+      projectList={projectList}
+      taskList={taskList}
+    />
+  }
+/>
       </Routes>
     </>
   );
