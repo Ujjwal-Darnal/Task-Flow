@@ -6,6 +6,7 @@ import ProjectOverviewCard from "../components/ProjectOverviewCard";
 import "../css/StatCard.css";
 import "../css/Dashboard.css";
 import QuickActions from "../components/QuickActions";
+import ProgressBar from "../components/ProgressBar";
 
 interface DashboardPageProps {
   projectList: Project[];
@@ -146,19 +147,10 @@ function DashboardPage({
       <section className="progress-section">
         <h2>Overall Task Progress</h2>
 
-        <div
-          className="progress-bar"
-          role="progressbar"
-          aria-label="Overall task progress"
-          aria-valuenow={completionRate}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div
-            className="progress-fill"
-            style={{ width: `${completionRate}%` }}
-          />
-        </div>
+        <ProgressBar
+        percentage={completionRate}
+        label="Overall Task Completion"
+        />
 
         <p>
           {totalCompletedTasks} of {totalTasks} tasks completed

@@ -1,5 +1,6 @@
 import type { Project } from "../types/project";
 import "../css/ProjectOverviewCard.css";
+import ProgressBar from "./ProgressBar";
 interface ProjectOverviewCardProps
   extends Pick<Project, "name" | "status"> {
   totalTasks: number;
@@ -40,19 +41,10 @@ export default function ProjectOverviewCard({
       </div>
 
       {/* Project progress bar */}
-      <div
-        className="project-progress-bar"
-        role="progressbar"
-        aria-label={`${name} task progress`}
-        aria-valuenow={completionRate}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div
-          className="project-progress-fill"
-          style={{ width: `${completionRate}%` }}
-        />
-      </div>
+      <ProgressBar
+      percentage={completionRate}
+      label={`${name} task completion`}
+      />
 
     </div>
   );
