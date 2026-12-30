@@ -1,0 +1,36 @@
+/* ========================================
+   Shared form validation styles
+======================================== */
+
+/* Highlight invalid inputs, textareas and dropdowns */
+
+form.validation-form input[aria-invalid="true"],
+form.validation-form textarea[aria-invalid="true"],
+form.validation-form select[aria-invalid="true"] {
+    border-color: #dc2626;
+    background-color: #fef2f2;
+}
+
+/* Maintain a visible focus indicator for invalid fields */
+
+form.validation-form input[aria-invalid="true"]:focus,
+form.validation-form textarea[aria-invalid="true"]:focus,
+form.validation-form select[aria-invalid="true"]:focus {
+    outline: none;
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+
+/* Display validation messages below their associated fields */
+
+.validation-form .form-error {
+    margin: -0.5rem 0 0;
+
+    color: #b91c1c;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.5;
+
+    /* Prevent long error messages from overflowing */
+    overflow-wrap: anywhere;
+}

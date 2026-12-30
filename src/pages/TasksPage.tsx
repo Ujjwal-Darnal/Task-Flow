@@ -8,11 +8,17 @@ import type { Dispatch, SetStateAction } from "react";
 import { useLocation } from "react-router-dom";
 import SearchInput from "../components/SearchInput";
 import {RotateCcw} from "lucide-react";
+import "../css/FormValidation.css";
 
 interface TasksPageProps {
   projectList: Project[];
   taskList: Task[];
   setTaskList: Dispatch<SetStateAction<Task[]>>;
+}
+interface TaskFormErrors{
+  title?:string;
+  description?:string;
+  projectId?:string;
 }
 
 type TaskSortOption =
@@ -58,6 +64,9 @@ function TasksPage({
   const [showCreateTaskForm, setShowCreateTaskForm] =
     useState<boolean>(location.state?.openCreateForm === true);
 
+  // Error state for task 
+  const [errors,setErrors] = useState<TaskFormErrors>({});
+
   // Controlled task form state
   const [taskTitle, setTaskTitle] = useState<string>("");
 
@@ -82,6 +91,47 @@ function TasksPage({
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const hasActiveFilters = searchQuery !== "" || selectedProjectId !== "all" || selectedStatus !== "all" || selectedPriority !== "all" || sortBy !== "newest";
+
+// validate task form
+
+function validateTaskForm():TaskFormErrors{
+
+  const validationErrors:TaskFormErrors = {};
+
+  const trimmedTitle = taskTitle.trim();
+  const trimmedDescription = taskDescription.trim();
+
+  //validate task title
+  if(!trimmedTitle){
+    validationErrors.title = "Task title is required";
+  } 
+  else if(trimmedTitle.length < 3){
+    validationErrors.title = "Task title must be at least 3 characters";
+  }
+  else if(trimmedTitle.length > 100){
+    validationErrors.title  = "Task title cannot exceed 100 characters";
+  }
+
+  // validate project description
+  if(trimmedDescription.length > 500){
+    validationErrors.description = "Description cannot exceed 500 characters";
+  }
+
+  //validate project selection
+  if(taskProjectId === "") {
+    validationErrors.projectId = "Please select a project."
+  }
+  else if (
+    !projectList.some(
+      (project)=>project.id === taskProjectId
+    )
+  ){
+    validationErrors.projectId = "Selected project does not exist"
+  }
+
+  return validationErrors;
+}
+
 
   // Combine project filtering, status filtering, priority filtering and searching
   const filteredTasks = taskList.filter((task) => {
@@ -141,60 +191,64 @@ function TasksPage({
   }
 
   // Handle both task creation and editing
-  function handleCreateTask(
+function handleCreateTask(
     e: React.SubmitEvent<HTMLFormElement>
-  ) {
+) {
     e.preventDefault();
 
     const trimmedTitle = taskTitle.trim();
 
-    // Validate required form fields
-    if (!trimmedTitle) {
-      alert("Task title is required");
-      return;
+    // Validate task form
+    const validationErrors = validateTaskForm();
+
+    setErrors(validationErrors);
+
+    // Stop submission if validation errors exist
+    if (Object.keys(validationErrors).length > 0) {
+        return;
     }
 
+    // TypeScript type narrowing
     if (taskProjectId === "") {
-      alert("Please select a project");
-      return;
+        return;
     }
 
     if (taskEditingId !== null) {
-      // Update the existing task while preserving its ID and creation date
-      setTaskList((prev) =>
-        prev.map((task) =>
-          task.id === taskEditingId
-            ? {
-                ...task,
-                projectId: taskProjectId,
-                title: trimmedTitle,
-                description: taskDescription.trim(),
-                status: taskStatus,
-                priority: taskPriority,
-              }
-            : task
-        )
-      );
+        // Update the existing task while preserving its ID and creation date
+        setTaskList((prev) =>
+            prev.map((task) =>
+                task.id === taskEditingId
+                    ? {
+                          ...task,
+                          projectId: taskProjectId,
+                          title: trimmedTitle,
+                          description: taskDescription.trim(),
+                          status: taskStatus,
+                          priority: taskPriority,
+                      }
+                    : task
+            )
+        );
     } else {
-      // Create a new task with a unique ID
-      const newTask: Task = {
-        id: Math.max(0, ...taskList.map((task) => task.id)) + 1,
-        projectId: taskProjectId,
-        title: trimmedTitle,
-        description: taskDescription.trim(),
-        status: taskStatus,
-        priority: taskPriority,
-        createdAt: new Date().toISOString().slice(0, 10),
-      };
+        // Create a new task with a unique ID
+        const newTask: Task = {
+            id: Math.max(0, ...taskList.map((task) => task.id)) + 1,
+            projectId: taskProjectId,
+            title: trimmedTitle,
+            description: taskDescription.trim(),
+            status: taskStatus,
+            priority: taskPriority,
+            createdAt: new Date().toISOString().slice(0, 10),
+        };
 
-      // Add the new task without mutating the existing array
-      setTaskList((prev) => [...prev, newTask]);
+        // Add the new task without mutating the existing array
+        setTaskList((prev) => [...prev, newTask]);
     }
 
     // Reset and close the form after successful submission
     resetTaskForm();
     setShowCreateTaskForm(false);
-  }
+}
 
   // Restore the task form to its initial values
   function resetTaskForm() {
@@ -204,6 +258,7 @@ function TasksPage({
     setTaskPriority("Medium");
     setTaskStatus("To Do");
     setTaskEditingId(null);
+    setErrors({})
   }
 
   // Delete a task after user confirmation
@@ -240,6 +295,7 @@ function TasksPage({
 
     if (!taskToEdit) return;
 
+setErrors({});
     setTaskEditingId(id);
     setTaskTitle(taskToEdit.title);
     setTaskPriority(taskToEdit.priority);
@@ -413,7 +469,8 @@ function resetFilters(){
       {/* Render the form only when creating or editing a task */}
       {showCreateTaskForm && (
         <form
-          className="create-task-form"
+          className="create-task-form validation-form"
+          noValidate
           onSubmit={handleCreateTask}
         >
           <h2>
@@ -430,47 +487,121 @@ function resetFilters(){
             id="taskTitle"
             value={taskTitle}
             placeholder="Enter the name of task"
-            onChange={(e) => setTaskTitle(e.target.value)}
+            aria-invalid = {Boolean(errors.title)}
+            aria-describedby={errors.title? "taskTitleError":undefined}
             required
-          />
+            onChange={(e)=> {
+              const newTitle = e.target.value;
+              setTaskTitle(newTitle);
 
-          {/* Task description */}
-          <label htmlFor="taskDescription">
-            Task Description
-          </label>
-
-          <textarea
-            id="taskDescription"
-            value={taskDescription}
-            placeholder="Describe your task"
-            onChange={(e) =>
-              setTaskDescription(e.target.value)
-            }
-          />
-
-          {/* Associate the task with an existing project */}
-          <label htmlFor="taskProjectId">Project</label>
-
-          <select
-            id="taskProjectId"
-            value={taskProjectId}
-            onChange={(e) => {
-              const value = e.target.value;
-
-              setTaskProjectId(
-                value === "" ? "" : Number(value)
-              );
+              const trimmedTitle = newTitle.trim();
+               if( errors.title && trimmedTitle.length>=3 && trimmedTitle.length <=100){
+                                setErrors((prev)=>({
+                                    ...prev,
+                                    title:undefined,
+                                }));
+                            }
             }}
-            required
-          >
-            <option value="">Select a project</option>
 
-            {projectList.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
+            
+          />
+          {errors.title && (
+    <p
+        id="taskTitleError"
+        className="form-error"
+        role="alert"
+    >
+        {errors.title}
+    </p>
+)}
+
+        {/* Task description */}
+<label htmlFor="taskDescription">
+    Task Description
+</label>
+
+<textarea
+    id="taskDescription"
+    value={taskDescription}
+    placeholder="Describe your task"
+    aria-invalid={Boolean(errors.description)}
+    aria-describedby={
+        errors.description ? "taskDescriptionError" : undefined
+    }
+    onChange={(e) => {
+        const newDescription = e.target.value;
+        setTaskDescription(newDescription);
+
+        const trimmedDescription = newDescription.trim();
+
+        if (errors.description && trimmedDescription.length <= 500) {
+            setErrors((prev) => ({
+                ...prev,
+                description: undefined,
+            }));
+        }
+    }}
+/>
+
+{errors.description && (
+    <p
+        id="taskDescriptionError"
+        className="form-error"
+        role="alert"
+    >
+        {errors.description}
+    </p>
+)}
+
+         {/* Associate the task with an existing project */}
+<label htmlFor="taskProjectId">Project</label>
+
+<select
+    id="taskProjectId"
+    value={taskProjectId}
+    aria-invalid={Boolean(errors.projectId)}
+    aria-describedby={
+        errors.projectId ? "taskProjectIdError" : undefined
+    }
+    onChange={(e) => {
+        const value = e.target.value;
+
+        const newProjectId = value === "" ? "" : Number(value);
+
+        setTaskProjectId(newProjectId);
+
+        if (
+            errors.projectId &&
+            projectList.some(
+                (project) => project.id === newProjectId
+            )
+        ) {
+            setErrors((prev) => ({
+                ...prev,
+                projectId: undefined,
+            }));
+        }
+    }}
+    required
+>
+    <option value="">Select a project</option>
+
+    {projectList.map((project) => (
+        <option key={project.id} value={project.id}>
+            {project.name}
+        </option>
+    ))}
+</select>
+
+{errors.projectId && (
+    <p
+        id="taskProjectIdError"
+        className="form-error"
+        role="alert"
+    >
+        {errors.projectId}
+    </p>
+)}
 
           {/* Set the task status */}
           <label htmlFor="taskStatus">Status</label>

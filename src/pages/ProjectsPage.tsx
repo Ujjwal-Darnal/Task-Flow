@@ -5,6 +5,7 @@ import SearchInput from "../components/SearchInput";
 import type { Project } from "../types/project";
 import type { Task } from "../types/task";
 import "../css/ProjectsPage.css";
+import "../css/FormValidation.css";
 
 
 interface ProjectsPageProps {
@@ -193,7 +194,7 @@ function ProjectsPage({
 
             {showCreateForm && (
                 <form
-                    className="create-project-form"
+                    className="create-project-form validation-form"
                     noValidate
                     onSubmit={(e) => {
                         e.preventDefault();
