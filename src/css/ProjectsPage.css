@@ -182,6 +182,40 @@
     border-radius: 0.75rem;
 }
 
+/* ========================================
+   Form validation errors
+======================================== */
+
+/* Highlight invalid form controls */
+
+.create-project-form input[aria-invalid="true"],
+.create-project-form textarea[aria-invalid="true"] {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+/* Maintain a visible focus indicator for invalid fields */
+
+.create-project-form input[aria-invalid="true"]:focus,
+.create-project-form textarea[aria-invalid="true"]:focus {
+  outline: none;
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+/* Display validation messages below their associated fields */
+
+.create-project-form .form-error {
+  margin: -0.5rem 0 0;
+
+  color: #b91c1c;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
 /* ===== Mobile Responsiveness ===== */
 
 @media (max-width: 480px) {

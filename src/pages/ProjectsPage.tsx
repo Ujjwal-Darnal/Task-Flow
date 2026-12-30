@@ -13,6 +13,11 @@ interface ProjectsPageProps {
     taskList: Task[];
 }
 
+interface ProjectFormErrors {
+    name?: string;
+    description?: string;
+}
+
 function ProjectsPage({
     projectList,
     setProjectList,
@@ -29,6 +34,9 @@ function ProjectsPage({
     const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
 
+    // error state
+    const [errors, setErrors] = useState<ProjectFormErrors>({});
+
     // Spaces-only input behaves like an empty search.
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -44,22 +52,60 @@ function ProjectsPage({
         setProjectDescription("");
         setEditingProjectId(null);
         setShowCreateForm((prev) => !prev);
+        setErrors({});
+    }
+
+
+    // function to check validation error
+
+    function validateProjectForm(): ProjectFormErrors {
+        const validationErrors: ProjectFormErrors = {};
+
+        const trimmedName = projectName.trim();
+        const trimmedDescription = projectDescription.trim();
+
+        //validate project name
+        if (!trimmedName) {
+            validationErrors.name = "Project name is required"
+        }
+        else if (trimmedName.length < 3) {
+            validationErrors.name = "Project name must be at least 3 characters"
+        }
+        else if (trimmedName.length > 100) {
+            validationErrors.name = "Project name cannot exceed 100 characters"
+        }
+
+        // Validate project description
+        if (trimmedDescription.length > 500) {
+            validationErrors.description = "Description cannot exceed 500 characters.";
+        }
+
+        return validationErrors;
     }
 
     function handleSubmitProject() {
         const trimmedName = projectName.trim();
 
-        if (trimmedName === "") return;
+        const validationErrors = validateProjectForm();
+
+        setErrors(validationErrors);
+
+        //stop submission if validation error exists
+        if (Object.keys(validationErrors).length > 0) {
+            return;
+        }
+
+
 
         if (editingProjectId !== null) {
             setProjectList((prev) =>
                 prev.map((project) =>
                     project.id === editingProjectId
                         ? {
-                              ...project,
-                              name: trimmedName,
-                              description: projectDescription.trim(),
-                          }
+                            ...project,
+                            name: trimmedName,
+                            description: projectDescription.trim(),
+                        }
                         : project
                 )
             );
@@ -70,7 +116,7 @@ function ProjectsPage({
                 description: projectDescription.trim(),
                 status: "Active",
                 createdAt: new Date().toISOString().slice(0, 10),
-                
+
             };
 
             setProjectList((prev) => [...prev, newProject]);
@@ -121,10 +167,11 @@ function ProjectsPage({
         setProjectName(projectToEdit.name);
         setProjectDescription(projectToEdit.description);
         setShowCreateForm(true);
+        setErrors({});
     }
 
-    function getProjectTaskCount(projectId:number):number{
-        return taskList.filter(task=>task.projectId === projectId).length
+    function getProjectTaskCount(projectId: number): number {
+        return taskList.filter(task => task.projectId === projectId).length
     }
 
     return (
@@ -140,13 +187,14 @@ function ProjectsPage({
                     className="new-project-btn"
                     onClick={toggleCreateForm}
                 >
-                  {showCreateForm ? "Cancel" : "+ New Project"}
+                    {showCreateForm ? "Cancel" : "+ New Project"}
                 </button>
             </div>
 
             {showCreateForm && (
                 <form
                     className="create-project-form"
+                    noValidate
                     onSubmit={(e) => {
                         e.preventDefault();
                         handleSubmitProject();
@@ -164,9 +212,31 @@ function ProjectsPage({
                         type="text"
                         value={projectName}
                         placeholder="Enter project name"
-                        onChange={(e) => setProjectName(e.target.value)}
                         required
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? "projectNameError" : undefined}
+                        onChange={(e)=>{
+                            const newName = e.target.value;
+                            setProjectName(newName);
+
+                            const trimmedName = newName.trim();
+                            
+                            if(trimmedName.length>=3 && trimmedName.length <=100){
+                                setErrors((prev)=>({
+                                    ...prev,
+                                    name:undefined,
+                                }));
+                            }
+                        }}
                     />
+                    {errors.name && (
+                        <p
+                            id="projectNameError"
+                            className="form-error"
+                            role="alert">
+                            {errors.name}
+                        </p>
+                    )}
 
                     <label htmlFor="projectDescription">
                         Project Description
@@ -176,8 +246,33 @@ function ProjectsPage({
                         name="projectDescription"
                         value={projectDescription}
                         placeholder="Describe your project"
-                        onChange={(e) => setProjectDescription(e.target.value)}
+                        aria-invalid={Boolean(errors.description)}
+                        aria-describedby={
+                            errors.description ? "projectDescriptionError" : undefined}
+                        onChange = {(e)=>{
+                            const newDescription = e.target.value;
+                            setProjectDescription(newDescription);
+
+                            const trimmedDescription = newDescription.trim();
+
+                            if(trimmedDescription.length<=500){
+                                setErrors((prev)=>({
+                                    ...prev,
+                                    description:undefined
+                                }))
+                            }
+                        }}
+                    
                     />
+                    {errors.description && (
+                        <p
+                            id="projectDescriptionError"
+                            className="form-error"
+                            role="alert"
+                        >
+                            {errors.description}
+                        </p>
+                    )}
 
                     <button className="create-project-submit" type="submit">
                         {editingProjectId !== null
@@ -220,7 +315,7 @@ function ProjectsPage({
                                     onDelete={handleDeleteProject}
                                     onStatusChange={handleStatusChange}
                                     onEdit={handleEditProject}
-                                    taskCount = {getProjectTaskCount(project.id)}
+                                    taskCount={getProjectTaskCount(project.id)}
                                 />
                             ))}
                         </div>
