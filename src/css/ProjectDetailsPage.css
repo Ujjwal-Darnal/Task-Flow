@@ -7,6 +7,7 @@
   max-width: 75rem;
   margin: 0 auto;
   padding: 2rem 1.5rem;
+  box-sizing: border-box;
 }
 
 /* ========================================
@@ -315,6 +316,90 @@
 }
 
 /* ========================================
+   Project not found
+======================================== */
+
+/* Center the error content within the available space */
+
+.project-not-found {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  padding: 2rem;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* Scale the error code according to the screen width */
+
+.project-error-code {
+  margin: 0;
+
+  font-size: clamp(5rem, 15vw, 10rem);
+  font-weight: 800;
+  line-height: 1;
+
+  color: #2563eb;
+}
+
+.project-not-found h1 {
+  margin: 1rem 0;
+
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+
+  color: #1e293b;
+}
+
+/* Explain why the requested project is unavailable */
+
+.project-error-message {
+  max-width: 32rem;
+  margin: 0 0 2rem;
+
+  color: #64748b;
+  font-size: 1rem;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* Allow users to return to the projects page */
+
+.back-to-projects-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+
+  background-color: #2563eb;
+  color: #ffffff;
+
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  transition: background-color 0.2s ease;
+}
+
+.back-to-projects-btn:hover {
+  background-color: #1d4ed8;
+}
+
+/* Provide a visible focus indicator for keyboard navigation */
+
+.back-to-projects-btn:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 4px;
+}
+
+/* ========================================
    Tablet responsiveness
 ======================================== */
 
@@ -385,6 +470,24 @@
   .project-tasks-empty {
     padding: 2rem 1rem;
   }
+
+  /* Adjust the project error page for smaller screens */
+
+  .project-not-found {
+    padding: 1.5rem 1rem;
+  }
+
+  .project-not-found h1 {
+    font-size: 1.75rem;
+  }
+
+  .project-error-message {
+    font-size: 0.9rem;
+  }
+
+  .back-to-projects-btn {
+    font-size: 0.9rem;
+  }
 }
 
 /* ========================================
@@ -393,7 +496,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .project-details-page > a,
-  .project-task-item {
+  .project-task-item,
+  .back-to-projects-btn {
     transition: none;
   }
 }

@@ -25,16 +25,25 @@ function ProjectDetailsPage({
         project => project.id === numericProjectId
     );
 
-    // Handle missing projects
-    if (!selectedProject) {
-        return (
-            <main className="project-details-page">
-                <h1>Project not found</h1>
-                <p>The project you are looking for does not exist.</p>
-                <Link to="/projects">← Back to Projects</Link>
-            </main>
-        );
-    }
+   // Handle missing projects
+if (!selectedProject) {
+    return (
+        <main className="project-not-found">
+            <p className="project-error-code">404</p>
+
+            <h1>Project not found</h1>
+
+            <p className="project-error-message">
+                The project you are looking for does not exist
+                or has been deleted.
+            </p>
+
+            <Link to="/projects" className="back-to-projects-btn">
+                Back to Projects
+            </Link>
+        </main>
+    );
+}
 
     // Get all tasks belonging to the selected project
     const projectTasks = taskList.filter(
